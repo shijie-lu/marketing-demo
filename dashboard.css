@@ -21,7 +21,7 @@ a.current-tool {display: block; padding: .6rem .85rem; text-decoration: none; bo
 .intro h1 {font-family: var(--type); font-size: clamp(1.85rem,3.3vw,2.65rem); font-weight: 690; letter-spacing: -.045em; line-height: 1.13; padding: 0;}
 .intro p {color: var(--muted); margin: .48rem 0 0;}
 .outcomes {display: grid; grid-template-columns: 1.17fr 1fr 1fr; gap: 1rem; margin: .3rem 0;}
-.kpi, .st-key-allocation, .st-key-contribution, .st-key-breakdown {border: 1px solid var(--line); border-radius: 10px; background: white; box-shadow: 0 2px 4px #243a2d06;}
+.kpi, .st-key-allocation, .st-key-contribution, .st-key-breakdown, .st-key-comparison {border: 1px solid var(--line); border-radius: 10px; background: white; box-shadow: 0 2px 4px #243a2d06;}
 .kpi {padding: 1.05rem 1.2rem; display: grid; align-content: start; gap: .35rem;}
 .kpi.featured {background: radial-gradient(ellipse at 98% 30%,#d8ebcf,transparent 70%),#eef6ed; border-color: #c7dcc9;}
 .kpi span {font-size: .92rem; font-weight: 600;}
@@ -38,6 +38,7 @@ h3 {font-family: var(--type) !important; font-size: 1.12rem !important; font-wei
 .table-scroll th:first-child {text-align: left;}
 .table-scroll thead th {background: #f0f5f1; font-weight: 550; font-size: .82rem; color: var(--muted);}
 .table-scroll tbody tr + tr {border-top: 1px solid var(--line);}
+.st-key-comparison td:last-child {font-weight: 650; background: #f0f5f1;}
 @media(max-width: 900px) {
   .outcomes {gap: .6rem;}
   .kpi {padding: .85rem;}

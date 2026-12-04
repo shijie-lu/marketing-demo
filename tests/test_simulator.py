@@ -1,9 +1,21 @@
 import unittest
 
-from simulator import DEFAULT_MIX, ROAS, rebalance, simulate
+from simulator import DEFAULT_MIX, ROAS, compare, rebalance, simulate
 
 
 class SimulatorTests(unittest.TestCase):
+    def test_scenario_differences(self):
+        current = simulate(10_000, DEFAULT_MIX)
+        proposed = simulate(10_000, rebalance(DEFAULT_MIX, "Google", 100))
+        delta = compare(current, proposed)
+        self.assertEqual(delta.spend, {"Facebook": -3500, "Google": 5500, "TikTok": -2000})
+        self.assertEqual(delta.revenue, 6550)
+        self.assertAlmostEqual(delta.blended, 0.655)
+        self.assertAlmostEqual(compare(proposed, current).blended, -0.655)
+        self.assertEqual(compare(current, current).revenue, 0)
+        zero = simulate(0, DEFAULT_MIX)
+        self.assertIsNone(compare(zero, zero).blended)
+
     def test_default_scenario(self):
         spend, revenue, total, blended = simulate(10_000, DEFAULT_MIX)
         self.assertEqual(spend, {"Facebook": 3500, "Google": 4500, "TikTok": 2000})

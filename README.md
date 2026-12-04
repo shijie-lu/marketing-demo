@@ -38,6 +38,8 @@ Changing a channel share redistributes the remainder in proportion to the other 
 
 Channel revenue equals allocated spend multiplied by mock ROAS. Blended ROAS equals total simulated revenue divided by total spend. The default mix produces **$34,450** in revenue and **3.445×** blended ROAS before display rounding. At zero spend, revenue is $0 and blended ROAS displays N/A.
 
+Turn on **Compare allocations** in the sidebar to start a proposal from the current allocation. Edit either mix independently at the same monthly budget. The comparison shows current and proposed revenue, blended ROAS, and channel spend, with signed changes from current to proposed. **Copy current allocation** restarts the proposal from the current mix. Hiding the comparison keeps the proposal for this session. **Reset scenario** restores both allocations and the budget to their defaults.
+
 ## Verify the installation
 
 ```sh

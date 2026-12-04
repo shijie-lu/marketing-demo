@@ -3,7 +3,7 @@ from pathlib import Path
 import plotly.graph_objects as go
 import streamlit as st
 
-from simulator import DEFAULT_BUDGET, DEFAULT_MIX, ROAS, rebalance, simulate
+from simulator import DEFAULT_BUDGET, DEFAULT_MIX, ROAS, compare, rebalance, simulate
 
 ROOT = Path(__file__).parent
 COLORS = {"Facebook": "#1E6A44", "Google": "#67AA83", "TikTok": "#B3D4BA"}
@@ -17,18 +17,41 @@ for name, share in st.session_state.mix.items():
     st.session_state.setdefault(name, share)
 
 
-def change_mix(channel):
-    mix = rebalance(st.session_state.mix, channel, st.session_state[channel])
-    st.session_state.mix = mix
-    for other in ROAS:
-        if other != channel:
-            st.session_state[other] = mix[other]
+def set_mix(mix, prefix=""):
+    st.session_state[prefix + "mix"] = mix.copy()
+    for name, share in mix.items():
+        st.session_state[prefix + name] = share
+
+
+def change_mix(channel, prefix=""):
+    mix = st.session_state[prefix + "mix"]
+    set_mix(rebalance(mix, channel, st.session_state[prefix + channel]), prefix)
 
 
 def reset_scenario():
     st.session_state.budget = DEFAULT_BUDGET
-    st.session_state.mix = DEFAULT_MIX.copy()
-    st.session_state.update(DEFAULT_MIX)
+    set_mix(DEFAULT_MIX)
+    if "proposed_mix" in st.session_state:
+        set_mix(DEFAULT_MIX, "proposed_")
+
+
+def copy_current_mix():
+    set_mix(st.session_state.mix, "proposed_")
+
+
+def money(value, change=False):
+    value = round(value, 2)
+    sign = "-" if value < 0 else "+" if change and value > 0 else ""
+    return f"{sign}${abs(value):,.2f}"
+
+
+def multiple(value, change=False):
+    if value is None:
+        return "N/A"
+    value = round(value, 3)
+    if value == 0:
+        return "0.000×"
+    return f"{value:+.3f}×" if change and value else f"{value:.3f}×"
 
 
 def show_chart(figure):
@@ -46,15 +69,29 @@ with st.sidebar:
     st.divider()
     st.subheader("Scenario settings", anchor=False)
     budget = st.slider("Monthly budget (USD)", 0, 100_000, DEFAULT_BUDGET, 100, key="budget", format="$%d")
-    st.markdown("**Channel allocation**")
+    st.markdown("**Current allocation**")
     st.caption("Adjust one share to rebalance the others to 100%.")
     for name, rate in ROAS.items():
         st.slider(f"{name} · {rate:.1f}× mock ROAS", 0, 100, key=name, format="%d%%",
                   on_change=change_mix, args=(name,))
     st.button("Reset scenario", icon=":material/restart_alt:", on_click=reset_scenario, type="primary")
+    st.divider()
+    comparing = st.toggle("Compare allocations", key="comparing")
+    if comparing:
+        if "proposed_mix" not in st.session_state:
+            copy_current_mix()
+        st.markdown("**Proposed allocation**")
+        st.caption("Both allocations use the same monthly budget.")
+        for name, share in st.session_state.proposed_mix.items():
+            st.session_state.setdefault("proposed_" + name, share)
+        for name in ROAS:
+            st.slider(f"Proposed {name}", 0, 100, key="proposed_" + name, format="%d%%",
+                      on_change=change_mix, args=(name, "proposed_"))
+        st.button("Copy current allocation", on_click=copy_current_mix)
 
 mix = st.session_state.mix
-spend, revenue, total, blended = simulate(budget, mix)
+current = simulate(budget, mix)
+spend, revenue, total, blended = current
 blended_display = f"{blended:.2f}×" if blended is not None else "N/A"
 
 st.html("""
@@ -73,6 +110,27 @@ st.html(f"""
   <small>Revenue per dollar spent</small></div>
 </section>
 """)
+
+if comparing:
+    proposed = simulate(budget, st.session_state.proposed_mix)
+    difference = compare(current, proposed)
+    with st.container(border=True, key="comparison"):
+        st.subheader("Scenario comparison", anchor=False)
+        st.caption(f"Simulated monthly results at ${budget:,}. Change is proposed minus current.")
+        channel_rows = "".join(
+            f'<tr><th scope="row"><i style="background:{COLORS[name]}"></i>{name} spend</th>'
+            f'<td>{money(spend[name])}</td><td>{money(proposed.spend[name])}</td>'
+            f'<td>{money(difference.spend[name], change=True)}</td></tr>' for name in ROAS
+        )
+        st.html(f"""
+        <div class="table-scroll"><table aria-label="Scenario comparison">
+        <thead><tr><th>Metric</th><th>Current</th><th>Proposed</th><th>Change</th></tr></thead>
+        <tbody><tr><th scope="row">Estimated revenue</th><td>{money(total)}</td>
+        <td>{money(proposed.total)}</td><td>{money(difference.revenue, change=True)}</td></tr>
+        <tr><th scope="row">Blended ROAS</th><td>{multiple(blended)}</td>
+        <td>{multiple(proposed.blended)}</td><td>{multiple(difference.blended, change=True)}</td></tr>
+        {channel_rows}</tbody></table></div>
+        """)
 
 left, right = st.columns([1, 1.28])
 with left, st.container(border=True, key="allocation"):

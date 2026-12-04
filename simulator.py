@@ -2,10 +2,24 @@
 
 from collections.abc import Mapping
 from math import isfinite
+from typing import NamedTuple
 
 ROAS = {"Facebook": 3.2, "Google": 4.1, "TikTok": 2.4}
 DEFAULT_MIX = {"Facebook": 35, "Google": 45, "TikTok": 20}
 DEFAULT_BUDGET = 10_000
+
+
+class Simulation(NamedTuple):
+    spend: dict[str, float]
+    revenue: dict[str, float]
+    total: float
+    blended: float | None
+
+
+class ScenarioDifference(NamedTuple):
+    spend: dict[str, float]
+    revenue: float
+    blended: float | None
 
 
 def _valid_percent(value: int) -> bool:
@@ -34,7 +48,7 @@ def rebalance(shares: Mapping[str, int], channel: str, value: int) -> dict[str, 
     return {channel: value, first: first_share, second: remaining - first_share}
 
 
-def simulate(budget: float, shares: Mapping[str, int]):
+def simulate(budget: float, shares: Mapping[str, int]) -> Simulation:
     """Return channel spend, channel revenue, total revenue and blended ROAS in that order."""
     _validate_mix(shares)
     if isinstance(budget, bool) or not isinstance(budget, (int, float)) or not isfinite(budget) or budget < 0:
@@ -44,4 +58,16 @@ def simulate(budget: float, shares: Mapping[str, int]):
     total = sum(revenue.values())
     if not isfinite(total):
         raise ValueError("Monthly budget is too large to simulate.")
-    return spend, revenue, total, total / budget if budget else None
+    return Simulation(spend, revenue, total, total / budget if budget else None)
+
+
+def compare(current: Simulation, proposed: Simulation) -> ScenarioDifference:
+    """Return changes from the current scenario to the proposed scenario."""
+    blended = None
+    if current.blended is not None and proposed.blended is not None:
+        blended = proposed.blended - current.blended
+    return ScenarioDifference(
+        {name: proposed.spend[name] - current.spend[name] for name in ROAS},
+        proposed.total - current.total,
+        blended,
+    )
