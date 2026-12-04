@@ -1,0 +1,49 @@
+:root {
+  --forest: #1e6a44;
+  --ink: #18251e;
+  --muted: #53675b;
+  --line: #dce5de;
+  --type: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.stApp {font-family: var(--type); background: #f6f8f6; color: var(--ink);}
+.stMainBlockContainer {max-width: 1420px; padding: 3.7rem clamp(1.1rem, 2.6vw, 2.8rem) 2rem;}
+[data-testid="stSidebar"] {background: #fff; border-right: 1px solid var(--line);}
+[data-testid="stSidebarHeader"] img {width: 145px; height: auto; object-fit: contain;}
+[data-testid="stSidebarUserContent"] {padding-top: .5rem;}
+a.current-tool {display: block; padding: .6rem .85rem; text-decoration: none; border-left: 3px solid var(--forest);color: var(--forest); background: #e8f3eb; border-radius: 7px; font-weight: 650;}
+[data-testid="stSidebar"] hr {margin: .5rem 0;}
+[data-testid="stSidebar"] button[kind="primary"] {background: #1c2721; color: #dcf5e2; border: 1px solid #1c2721; border-radius: 7px;}
+[data-testid="stSidebar"] button[kind="primary"]:hover {background: var(--forest);}
+.workspace-bar {display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding-bottom: .85rem; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .875rem;}
+.workspace-bar b {margin: 0 .45rem; font-weight: 400; color: #89998d;}
+.sim-tag {color: #255d3d; background: #e5f2e8; padding: .26rem .7rem; border: 1px solid #cbded0; border-radius: 20px; font-weight: 600; font-size: .8rem;}
+.intro {padding: 1.2rem 0 .25rem;}
+.intro h1 {font-family: var(--type); font-size: clamp(1.85rem,3.3vw,2.65rem); font-weight: 690; letter-spacing: -.045em; line-height: 1.13; padding: 0;}
+.intro p {color: var(--muted); margin: .48rem 0 0;}
+.outcomes {display: grid; grid-template-columns: 1.17fr 1fr 1fr; gap: 1rem; margin: .3rem 0;}
+.kpi, .st-key-allocation, .st-key-contribution, .st-key-breakdown {border: 1px solid var(--line); border-radius: 10px; background: white; box-shadow: 0 2px 4px #243a2d06;}
+.kpi {padding: 1.05rem 1.2rem; display: grid; align-content: start; gap: .35rem;}
+.kpi.featured {background: radial-gradient(ellipse at 98% 30%,#d8ebcf,transparent 70%),#eef6ed; border-color: #c7dcc9;}
+.kpi span {font-size: .92rem; font-weight: 600;}
+.kpi strong {color: var(--ink); font-size: clamp(1.65rem,2.7vw,2.5rem); line-height: 1.15; letter-spacing: -.045em; font-variant-numeric: tabular-nums;}
+.featured strong {color: var(--forest);}
+.kpi small, .chart-note, .legend {color: var(--muted); font-size: .83rem;}
+h3 {font-family: var(--type) !important; font-size: 1.12rem !important; font-weight: 650 !important; letter-spacing: -.025em; padding-bottom: 0 !important;}
+[data-testid="stCaptionContainer"] p {color: var(--muted); font-size: .86rem;}
+.legend, .chart-note {display: flex; justify-content: center; gap: .4rem .9rem; flex-wrap: wrap; padding: .3rem 0; min-height: 1.6rem;}
+.legend i, .table-scroll i {display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px;}
+.table-scroll {overflow-x: auto;}
+.table-scroll table {border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: .92rem;}
+.table-scroll th, .table-scroll td {white-space: nowrap; text-align: right; padding: .72rem .75rem; border: 0;}
+.table-scroll th:first-child {text-align: left;}
+.table-scroll thead th {background: #f0f5f1; font-weight: 550; font-size: .82rem; color: var(--muted);}
+.table-scroll tbody tr + tr {border-top: 1px solid var(--line);}
+@media(max-width: 900px) {
+  .outcomes {gap: .6rem;}
+  .kpi {padding: .85rem;}
+}
+@media(max-width: 640px) {
+  .outcomes {grid-template-columns: 1fr 1fr;}
+  .featured {grid-column: 1/-1;}
+  .intro {padding-top: .85rem;}
+}
