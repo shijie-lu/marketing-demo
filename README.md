@@ -1,5 +1,9 @@
 # Marketing Budget Simulator
 
+**Project status: superseded by [MMM-project-demo](https://github.com/shijie-lu/MMM-project-demo).** This repository preserves the original simulator and its setup instructions for historical reference.
+
+The prototype explored a merchant decision: how to compare two channel allocations at the same total budget. It used fixed mock returns to make the comparison easy to inspect. The successor was an independent product exercise that carried this interaction into a workflow for data readiness, channel analysis, and budget planning. The initial scope favored a transparent comparison with uncertainty and warnings for weak evidence. A good fit on historical data alone cannot establish causal lift.
+
 Explore a monthly ecommerce media plan with a local Streamlit dashboard. Adjust the budget and channel shares to see simulated revenue, blended return on ad spend (ROAS), and two interactive Plotly charts. The app uses fixed mock data and bundled visual assets. No credentials, database, or external API are required.
 
 ## Run a fresh checkout
